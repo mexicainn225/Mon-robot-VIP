@@ -141,7 +141,7 @@
             "Meta Crash": {"type": "jetx_cercle", "cycle": 7, "sec": 0, "start": [0, 0], "fiabilite": "2.0x"},
             "Empire Crime": {"type": "jetx_cercle", "cycle": 8, "sec": 50, "start": [0, 0], "fiabilite": "2.0x"},
             "Astronaut": {"type": "jetx_cercle", "cycle": 6, "sec": 5, "start": [0, 0], "fiabilite": "2.0x"},
-            "Aviator": {"type": "jetx_cercle", "cycle": 4, "sec": 00, "start": [0, 1], "fiabilite": "1.5x"},
+            "Aviator": {"type": "jetx_cercle", "cycle": 4, "sec": 00, "start": [0, 1], "fiabilite": "1.5x", "minutesLoop": [5, 14, 23, 32, 41, 50, 59]},
             "JetX": {"type": "jetx_cercle", "cycle": 4, "sec": 20, "start": [0, 0], "fiabilite": "96%"},
             
             "Mines BB": {"type": "mines", "cycle": 3, "start": [0, 0], "nbEtoiles": 6, "fiabilite": "91%"},
@@ -224,14 +224,31 @@
                 });
             } 
             else if (conf.type === 'jetx_cercle') {
-                const startMins = conf.start[0] * 60 + conf.start[1];
-                const nowMins = now.getHours() * 60 + now.getMinutes();
-                const elapsed = Math.max(0, nowMins - startMins);
-                const nextLaunchMins = startMins + Math.ceil((elapsed + 1) / conf.cycle) * conf.cycle;
-                
-                const h = Math.floor(nextLaunchMins / 60) % 24;
-                const m = nextLaunchMins % 60;
+                let h;
+                let m;
                 const s = conf.sec;
+
+                if (jeuActuel === 'Aviator' && Array.isArray(conf.minutesLoop)) {
+                    const currentHour = now.getHours();
+                    const currentMin = now.getMinutes();
+                    const nextMin = conf.minutesLoop.find(min => min > currentMin);
+
+                    if (nextMin !== undefined) {
+                        h = currentHour;
+                        m = nextMin;
+                    } else {
+                        h = (currentHour + 1) % 24;
+                        m = conf.minutesLoop[0];
+                    }
+                } else {
+                    const startMins = conf.start[0] * 60 + conf.start[1];
+                    const nowMins = now.getHours() * 60 + now.getMinutes();
+                    const elapsed = Math.max(0, nowMins - startMins);
+                    const nextLaunchMins = startMins + Math.ceil((elapsed + 1) / conf.cycle) * conf.cycle;
+                    
+                    h = Math.floor(nextLaunchMins / 60) % 24;
+                    m = nextLaunchMins % 60;
+                }
                 
                 const timeStr = h.toString().padStart(2, '0') + ":" + m.toString().padStart(2, '0') + ":" + s.toString().padStart(2, '0');
                 
